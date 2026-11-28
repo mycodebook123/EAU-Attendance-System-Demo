@@ -1,0 +1,20 @@
+# Render Blueprint: deploys the Django API.
+# On Render: New → Blueprint → pick this repo. You'll be asked for DATABASE_URL.
+services:
+  - type: web
+    name: eau-attendance-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    # migrate + reseed demo data on every deploy (fresh demo each time)
+    buildCommand: pip install -r requirements.txt && python manage.py migrate && python seed.py
+    startCommand: gunicorn sams.wsgi:application --bind 0.0.0.0:$PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: DEBUG
+        value: "False"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false   # paste your Neon connection string when asked
